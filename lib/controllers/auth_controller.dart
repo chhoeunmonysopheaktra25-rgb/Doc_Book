@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/user.dart';
 import '../routes/app_routes.dart';
@@ -19,37 +20,54 @@ class AuthController extends GetxController {
 
   /// Simulate checking locally stored session token on app startup
   void _checkInitialAuthState() async {
-    // Example: If token exists in GetStorage / SharedPreferences:
-    // _user.value = UserModel(...);
-    // isLoggedIn.value = true;
+    // Example: Check token from GetStorage
   }
 
   /// Authenticate user credentials
   Future<void> login(String email, String password) async {
+    final cleanEmail = email.trim();
+    final cleanPassword = password.trim();
+
+    if (cleanEmail.isEmpty || cleanPassword.isEmpty) {
+      Get.snackbar(
+        'Validation Error',
+        'Please fill in both email and password.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.amber.shade100,
+        colorText: Colors.black,
+      );
+      return;
+    }
+
     try {
       isLoading.value = true;
 
       // Simulate API network request delay
       await Future.delayed(const Duration(seconds: 2));
 
-     
+      // បង្កើត UserModel (សូមប្រាកដថា user.dart មាន Fields ទាំងនេះ)
       final loggedInUser = UserModel(
         id: 'usr_101',
-        name: 'Tra',
-        email: email,
-        phoneNumber: '+1 234 567 890',
-        avatarUrl: 'https://i.pravatar.cc/300?img=11',
+        name: '',
+        email: cleanEmail,
       );
 
       _user.value = loggedInUser;
       isLoggedIn.value = true;
 
-      Get.offAllNamed(Routes.HOME);
-    } catch (error) {
+      // ✅ កែពី Routes.HOME ទៅ Routes.MAIN
+      Get.offAllNamed(Routes.MAIN);
+    } catch (error, stackTrace) {
+      debugPrint("=== LOGIN ERROR ===");
+      debugPrint(error.toString());
+      debugPrint(stackTrace.toString());
+
       Get.snackbar(
         'Login Failed',
-        'Invalid credentials or network issue.',
+        error.toString(),
         snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
       );
     } finally {
       isLoading.value = false;
@@ -76,11 +94,12 @@ class AuthController extends GetxController {
       _user.value = newUser;
       isLoggedIn.value = true;
 
-      Get.offAllNamed(Routes.HOME);
+      // ✅ កែពី Routes.HOME ទៅ Routes.MAIN
+      Get.offAllNamed(Routes.MAIN);
     } catch (error) {
       Get.snackbar(
         'Registration Failed',
-        'Could not create account. Please try again.',
+        error.toString(),
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {

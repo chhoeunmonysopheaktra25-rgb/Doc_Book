@@ -6,4 +6,6 @@ abstract class Routes {
   static const BOOK_APPOINTMENT = '/book-appointment';
   static const APPOINTMENT = '/appointments';
   static const PROFILE = '/profile';
+  static const NOTIFICATIONS = '/notifications';
+  static const MAIN = '/main';
 }

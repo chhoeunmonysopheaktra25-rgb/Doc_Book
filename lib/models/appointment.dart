@@ -8,7 +8,7 @@ class AppointmentModel {
   final String doctorAvatarUrl;
   final DateTime date;
   final String timeSlot;
-  final AppointmentStatus status;
+  final String status;
 
   AppointmentModel({
     required this.id,
@@ -18,7 +18,7 @@ class AppointmentModel {
     this.doctorAvatarUrl = '',
     required this.date,
     required this.timeSlot,
-    this.status = AppointmentStatus.upcoming,
+    this.status = 'upcoming' ,
   });
 
   factory AppointmentModel.fromJson(Map<String, dynamic> json) {
@@ -30,10 +30,7 @@ class AppointmentModel {
       doctorAvatarUrl: json['doctorAvatarUrl'] ?? '',
       date: DateTime.parse(json['date']),
       timeSlot: json['timeSlot'] ?? '',
-      status: AppointmentStatus.values.firstWhere(
-        (e) => e.name == json['status'],
-        orElse: () => AppointmentStatus.upcoming,
-      ),
+      status: json['status'] ?? 'upcoming',
     );
   }
 
@@ -46,7 +43,9 @@ class AppointmentModel {
       'doctorAvatarUrl': doctorAvatarUrl,
       'date': date.toIso8601String(),
       'timeSlot': timeSlot,
-      'status': status.name,
+      'status': status,
     };
   }
+
+  
 }

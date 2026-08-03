@@ -6,11 +6,7 @@ import 'package:doc_book/utils/app_constants.dart';
 import 'package:doc_book/widgets/category_card.dart';
 import 'package:doc_book/widgets/doctor_card.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_navigation/src/extension_navigation.dart';
-import 'package:get/get_rx/src/rx_types/rx_types.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -24,36 +20,33 @@ class HomeScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         elevation: 0,
+        leading: const Icon(Icons.menu, color: AppColors.textPrimary),
         backgroundColor: Colors.white,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-             Text('Hello,', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-            Obx(() => Text(
-                  authController.user?.name ?? 'Patient',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                )),
+            Obx(
+              () => Text(
+                authController.user?.name ?? 'Patient',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.bookmark_outline, color: AppColors.textPrimary),
-            onPressed: () => Get.toNamed(Routes.APPOINTMENT),
-          ),
-          IconButton(
-            icon: const Icon(Icons.person_outline, color: AppColors.textPrimary),
-            onPressed: () => Get.toNamed(Routes.PROFILE),
-          ),
-        ],
       ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Search Input Field
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: TextFormField(
-                 decoration: InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Search doctors, specialties...',
                   prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
                   filled: true,
@@ -63,19 +56,26 @@ class HomeScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                     borderSide: BorderSide.none,
                   ),
-              ),
+                ),
               ),
             ),
-             SizedBox(height: 20),
-            // Categories Section
-             Padding(
+            const SizedBox(height: 20),
+
+            // Categories Header
+            const Padding(
               padding: EdgeInsets.symmetric(horizontal: AppConstants.paddingMedium),
               child: Text(
                 'Categories',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
-             SizedBox(height: 12),
+            const SizedBox(height: 12),
+
+            // Categories Horizontal ListView
             SizedBox(
               height: 48,
               child: Obx(
@@ -86,42 +86,46 @@ class HomeScreen extends StatelessWidget {
                   separatorBuilder: (context, index) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final cat = doctorController.categories[index];
-                    return Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: doctorController.selectedCategory.value == cat.id ? AppColors.primary : Colors.white,
-                        borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: CategoryCard(
-                        category: cat,
-                        isSelected: doctorController.selectedCategory.value == cat.id,
-                        onTap: () => doctorController.selectCategory(cat.id),
-                      ),
+                    final isSelected = doctorController.selectedCategory.value == cat.id;
+
+                    return CategoryCard(
+                      category: cat,
+                      isSelected: isSelected,
+                      onTap: () => doctorController.selectCategory(cat.id),
                     );
                   },
                 ),
               ),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 24.0),
 
-            // Top Doctors List
+            // Top Doctors Header
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: AppConstants.paddingMedium),
               child: Text(
                 'Top Doctors',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 8),
 
+            // Doctors List View (Wrapped in Single Obx)
             Obx(() {
               if (doctorController.isLoading.value) {
-                return const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()));
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: CircularProgressIndicator(),
+                  ),
+                );
               }
 
-              final filteredDoctors = doctorController.selectedCategory.isEmpty
+              final filteredDoctors = doctorController.selectedCategory.value.isEmpty
                   ? doctorController.doctors
                   : doctorController.doctors
                       .where((d) => d.categoryId == doctorController.selectedCategory.value)
@@ -148,7 +152,7 @@ class HomeScreen extends StatelessWidget {
                   );
                 },
               );
-            }),
+            }), // 💡 ត្រូវបានបិទ Obx ត្រឹមត្រូវ (កាលពីមុនបិទលើសមួយ)
           ],
         ),
       ),
