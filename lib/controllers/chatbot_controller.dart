@@ -15,7 +15,7 @@ class ChatBotController extends GetxController {
   late GenerativeModel _model;
 
   // ⚠️ ដាក់ API Key របស់អ្នកដែលបាន Copy ពី Google AI Studio នៅទីនេះ
- // final String _apiKey = 'AQ.Ab8RN6KefgYcKoIxxRE9cBrx3gWOXz0GujRoyIKgBJwRk6uprg'; 
+ final String _apiKey = 'AQ.Ab8RN6KefgYcKoIxxRE9cBrx3gWOXz0GujRoyIKgBJwRk6uprg.env'; 
 
   @override
   void onInit() {
@@ -24,7 +24,7 @@ class ChatBotController extends GetxController {
     // បង្កើត Gemini Model ជាមួយ System Instruction សម្រាប់ Doctor Assistant
     _model = GenerativeModel(
       model: 'gemini-1.5-flash',
-     apiKey: ' ',
+     apiKey: _apiKey,
       systemInstruction: Content.system(
         'អ្នកគឺជាជំនួយការ AI វេជ្ជសាស្ត្រក្នុងកម្មវិធី DocBook។ '
         'តួនាទីរបស់អ្នកគឺផ្តល់ប្រឹក្សាសុខភាពបឋមដោយសុភាពរាបសារ។ '
