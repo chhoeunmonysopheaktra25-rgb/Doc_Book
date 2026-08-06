@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../models/appointment.dart';
 
 class AppointmentController extends GetxController {
-  // ✅ 1. RxList សម្រាប់រក្សាទុកបញ្ជី Appointments (រាល់ពេល add ទិន្នន័យ UI នឹង Update ភ្លាម)
+  // ✅ RxList សម្រាប់រក្សាទុកបញ្ជី Appointments
   final RxList<AppointmentModel> appointments = <AppointmentModel>[].obs;
 
   // State សម្រាប់ជ្រើសរើស កាលបរិច្ឆេទ និង ម៉ោង
@@ -14,7 +14,6 @@ class AppointmentController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // អាចទាញយកទិន្នន័យដំបូង ឬ Dummy Data នៅទីនេះប្រសិនបើចង់
     _loadInitialAppointments();
   }
 
@@ -24,7 +23,7 @@ class AppointmentController extends GetxController {
     String? doctorName,
     String? doctorAvatarUrl,
   }) async {
-    // ពិនិត្យមើលថាតើបានជ្រើសរើស Date និង Time Slot ហើយឬនៅ
+    // 1. ពិនិត្យមើលថាតើបានជ្រើសរើស Date និង Time Slot ហើយឬនៅ
     if (selectedDate.value == null || selectedTimeSlot.value.isEmpty) {
       Get.snackbar(
         'Missing Information',
@@ -36,15 +35,37 @@ class AppointmentController extends GetxController {
       return;
     }
 
+    // ✅ 2. ពិនិត្យមើលការកក់ស្ទួន (កក់បានច្រើនដងក្នុង១ថ្ងៃ ឱ្យតែម៉ោង/TimeSlot ខុសគ្នា)
+    final bool isAlreadyBooked = appointments.any((item) {
+      final isSameDoctor = item.doctorId == doctorId;
+      final isSameDate = item.date.year == selectedDate.value!.year &&
+          item.date.month == selectedDate.value!.month &&
+          item.date.day == selectedDate.value!.day;
+      final isSameTimeSlot = item.timeSlot == selectedTimeSlot.value;
+
+      return isSameDoctor && isSameDate && isSameTimeSlot;
+    });
+
+    if (isAlreadyBooked) {
+      Get.snackbar(
+        'Slot Occupied',
+        'You have already booked this doctor at this specific time slot.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange.shade100,
+        colorText: Colors.orange.shade900,
+      );
+      return;
+    }
+
     try {
       isLoading.value = true;
 
-      // រង់ចាំ ២ វិនាទី (Simulate API Call)
+      // Simulate API Delay
       await Future.delayed(const Duration(seconds: 1));
 
-      // ✅ 2. បង្កើត Object AppointmentModel ថ្មី
+      // 3. បង្កើត Object AppointmentModel ថ្មី
       final newAppointment = AppointmentModel(
-        id: DateTime.now().millisecondsSinceEpoch.toString(), // បង្កើត ID បណ្ដោះអាសន្ន
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
         doctorId: doctorId,
         doctorName: doctorName ?? 'Dr. Medical Expert',
         doctorAvatarUrl: doctorAvatarUrl ?? '',
@@ -53,16 +74,16 @@ class AppointmentController extends GetxController {
         status: 'Upcoming',
       );
 
-      // ✅ 3. បន្ថែមចូលក្នុង List (ដើម្បីឲ្យ Obx នៅ AppointmentScreen ដឹង និង Update)
+      // 4. បន្ថែមចូលក្នុង List
       appointments.add(newAppointment);
 
-      // ✅ 4. Clear/Reset Value មកដើមវិញ
+      // 5. Clear / Reset Value មកដើមវិញ
       resetSelection();
 
-      // ✅ 5. ត្រឡប់ទៅ Screen មុន (ត្រឡប់ចេញពី BookAppointmentScreen)
+      // 6. ត្រឡប់ទៅ Screen មុន
       Get.back();
 
-      // បង្ហាញការជូនដំណឹងជោគជ័យ
+      // ជូនដំណឹងជោគជ័យ
       Get.snackbar(
         'Success',
         'Appointment booked successfully!',
@@ -90,7 +111,7 @@ class AppointmentController extends GetxController {
     selectedTimeSlot.value = '';
   }
 
-  /// (Optional) មុខងារ Cancel Appointment ប្រសិនបើអ្នកប្រើប្រាស់ចង់លុប
+  /// មុខងារ Cancel Appointment
   void cancelAppointment(String id) {
     appointments.removeWhere((item) => item.id == id);
     Get.snackbar(
@@ -101,7 +122,5 @@ class AppointmentController extends GetxController {
   }
 
   /// Dummy Data ដំបូងសម្រាប់តេស្ត
-  void _loadInitialAppointments() {
-    // អ្នកអាចបន្ថែម Dummy Data ដំបូងនៅទីនេះប្រសិនបើចង់តេស្ត UI មុនពេលកក់
-  }
+  void _loadInitialAppointments() {}
 }

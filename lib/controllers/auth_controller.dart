@@ -24,7 +24,8 @@ class AuthController extends GetxController {
   }
 
   /// Authenticate user credentials
-  Future<void> login(String email, String password) async {
+  Future<void> login(String name, String email, String password) async {
+    final cleanName = name.trim();
     final cleanEmail = email.trim();
     final cleanPassword = password.trim();
 
@@ -44,11 +45,11 @@ class AuthController extends GetxController {
 
       // Simulate API network request delay
       await Future.delayed(const Duration(seconds: 2));
-
+    
       // បង្កើត UserModel (សូមប្រាកដថា user.dart មាន Fields ទាំងនេះ)
       final loggedInUser = UserModel(
         id: 'usr_101',
-        name: '',
+        name: name,
         email: cleanEmail,
       );
 
@@ -94,8 +95,17 @@ class AuthController extends GetxController {
       _user.value = newUser;
       isLoggedIn.value = true;
 
-      // ✅ កែពី Routes.HOME ទៅ Routes.MAIN
+      Get.snackbar(
+        'Registration Successful',
+        'Welcome, $name!',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green.shade100,
+        colorText: Colors.green.shade900,
+      );
+
       Get.offAllNamed(Routes.MAIN);
+      
+
     } catch (error) {
       Get.snackbar(
         'Registration Failed',

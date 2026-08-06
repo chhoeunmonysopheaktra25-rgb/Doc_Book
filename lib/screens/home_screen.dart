@@ -1,10 +1,10 @@
 import 'package:doc_book/controllers/auth_controller.dart';
 import 'package:doc_book/controllers/doctor_controller.dart';
 import 'package:doc_book/routes/app_routes.dart';
+import 'package:doc_book/screens/search_screen.dart';
 import 'package:doc_book/utils/app_colors.dart';
-import 'package:doc_book/utils/app_constants.dart';
-import 'package:doc_book/widgets/category_card.dart';
-import 'package:doc_book/widgets/doctor_card.dart';
+
+import 'package:doc_book/widgets/custom_app_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -17,145 +17,594 @@ class HomeScreen extends StatelessWidget {
     final authController = Get.find<AuthController>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        elevation: 0,
-        leading: const Icon(Icons.menu, color: AppColors.textPrimary),
-        backgroundColor: Colors.white,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Obx(
-              () => Text(
-                authController.user?.name ?? 'Patient',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+      backgroundColor: const Color(0xFFF8FAFC),
+      drawer: CustomAppDrawer(),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. Custom Top Bar (Logo & Profile Avatar)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Builder(
+                      builder: (context) => GestureDetector(
+                        onTap: () => Scaffold.of(context).openDrawer(),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.medical_services_rounded,
+                                color: AppColors.primary,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'DocBook',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundImage: NetworkImage(
+                        'https://i.pinimg.com/1200x/96/15/fe/9615fe3ed93cf4680847d503fa4e67fd.jpg',
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Search Input Field
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: TextFormField(
-                decoration: InputDecoration(
-                  hintText: 'Search doctors, specialties...',
-                  prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-                    borderSide: BorderSide.none,
+
+              // 2. Greeting Header Section
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 4),
+                        Obx(
+                          () => Text(
+                            'Hello ${authController.user?.name ?? 'Sarah'}!',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // 3. Search Bar with Filter Button
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.03),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: TextFormField(
+                         
+                          onTap: () {
+                            onTap:
+                            () => Get.toNamed(Routes.SEARCH);
+                          },
+                          decoration: InputDecoration(
+                            hintText: 'Search doctors, clinics...',
+                            hintStyle: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                            ),
+                            prefixIcon: Icon(
+                              Icons.search_rounded,
+                              color: Colors.grey,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(vertical: 14),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      height: 50,
+                      width: 50,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.tune_rounded,
+                          color: Colors.white,
+                        ),
+                        onPressed: () {},
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // 4. Categories Section
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Categories',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {},
+                      child: const Text(
+                        'View All',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Categories Horizontal List
+              SizedBox(
+                height: 95,
+                child: Obx(
+                  () => ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: doctorController.categories.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 16),
+                    itemBuilder: (context, index) {
+                      final cat = doctorController.categories[index];
+                      final isSelected =
+                          doctorController.selectedCategory.value == cat.id;
+
+                      return GestureDetector(
+                        onTap: () => doctorController.selectCategory(cat.id),
+                        child: Column(
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.primary.withOpacity(0.08),
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: Icon(
+                                _getCategoryIcon(cat.name),
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColors.primary,
+                                size: 26,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              cat.name,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
 
-            // Categories Header
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppConstants.paddingMedium),
-              child: Text(
-                'Categories',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+              const SizedBox(height: 16),
+
+              // 5. Top Doctors Horizontal Section
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. Section Header: Top Doctors & See More
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Top Doctors',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {},
+                          child: const Text(
+                            'See More',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // 2. Horizontal Doctor Cards List (រូបភាពនៅលើគេ)
+                  SizedBox(
+                    height:
+                        240, // 💡 កើន Height ដល់ 240 ដើម្បីទុកលំហសម្រាប់រូបខាងលើ
+                    child: Obx(() {
+                      if (doctorController.isLoading.value) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+
+                      if (doctorController.doctors.isEmpty) {
+                        return const Center(
+                          child: Text(
+                            'No doctors available',
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        );
+                      }
+
+                      return ListView.separated(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 8,
+                        ),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: doctorController.doctors.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(width: 14),
+                        itemBuilder: (context, index) {
+                          final doctor = doctorController.doctors[index];
+                          return Container(
+                            width:
+                                160, // 💡 តម្រូវ Width ឱ្យត្រូវសមាមាត្រជាមួយ Vertical Card
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.04),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                // 🖼️ 1. Doctor Image (ដាក់លើគេចំកណ្តាល)
+                                Image.network(
+                                  _getDoctorImageUrl(
+                                    doctor,
+                                    fallback:
+                                        'https://i.pravatar.cc/150?img=11',
+                                  ),
+                                  width: 100,
+                                  height: 80,
+                                  fit: BoxFit.cover,
+                                ),
+                                const SizedBox(height: 10),
+
+                                // 📝 2. Doctor Name & Specialty
+                                Text(
+                                  doctor.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  doctor.specialty ?? 'Specialist',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+
+                                // ⭐ 3. Rating
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: const [
+                                    Icon(
+                                      Icons.star_rounded,
+                                      color: Colors.amber,
+                                      size: 16,
+                                    ),
+                                    SizedBox(width: 2),
+                                    Text(
+                                      '4.9 (1.2k)',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Spacer(),
+
+                                // 🔘 4. Book Appointment Button (នៅក្រោមគេបង្អស់)
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primary,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                    ),
+                                    onPressed: () => Get.toNamed(
+                                      Routes.DOCTOR_DETAIL,
+                                      arguments: doctor,
+                                    ),
+                                    child: const Text(
+                                      'Book',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    }),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              // 6. Nearby Doctors Section
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Nearby Doctors',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Row(
+                      children: const [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          'Within 5km',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
 
-            // Categories Horizontal ListView
-            SizedBox(
-              height: 48,
-              child: Obx(
-                () => ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: AppConstants.paddingMedium),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: doctorController.categories.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 8),
+              const SizedBox(height: 12),
+
+              // Nearby Doctors List
+              Obx(() {
+                if (doctorController.isLoading.value) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(32),
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
+
+                return ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: doctorController.doctors.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    final cat = doctorController.categories[index];
-                    final isSelected = doctorController.selectedCategory.value == cat.id;
-
-                    return CategoryCard(
-                      category: cat,
-                      isSelected: isSelected,
-                      onTap: () => doctorController.selectCategory(cat.id),
+                    final doctor = doctorController.doctors[index];
+                    return Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.02),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Image.network(
+                              doctor.avatarUrl.isNotEmpty
+                                  ? doctor.avatarUrl
+                                  : 'https://i.pravatar.cc/150?img=11',
+                              width: 70,
+                              height: 70,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  doctor.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  doctor.specialty ?? 'Specialist',
+                                  style: const TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.directions_walk_rounded,
+                                      size: 14,
+                                      color: AppColors.primary,
+                                    ),
+                                    const SizedBox(width: 2),
+                                    const Text(
+                                      '1.2 km',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.blue,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    const Text(
+                                      'Available Today',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(
+                              Icons.favorite_border_rounded,
+                              color: Colors.grey,
+                            ),
+                            onPressed: () {},
+                          ),
+                        ],
+                      ),
                     );
                   },
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24.0),
-
-            // Top Doctors Header
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppConstants.paddingMedium),
-              child: Text(
-                'Top Doctors',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // Doctors List View (Wrapped in Single Obx)
-            Obx(() {
-              if (doctorController.isLoading.value) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(),
-                  ),
                 );
-              }
+              }),
 
-              final filteredDoctors = doctorController.selectedCategory.value.isEmpty
-                  ? doctorController.doctors
-                  : doctorController.doctors
-                      .where((d) => d.categoryId == doctorController.selectedCategory.value)
-                      .toList();
-
-              if (filteredDoctors.isEmpty) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(32.0),
-                    child: Text('No doctors found for this category.'),
-                  ),
-                );
-              }
-
-              return ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: filteredDoctors.length,
-                itemBuilder: (context, index) {
-                  final doctor = filteredDoctors[index];
-                  return DoctorCard(
-                    doctor: doctor,
-                    onTap: () => Get.toNamed(Routes.DOCTOR_DETAIL, arguments: doctor),
-                  );
-                },
-              );
-            }), // 💡 ត្រូវបានបិទ Obx ត្រឹមត្រូវ (កាលពីមុនបិទលើសមួយ)
-          ],
+              const SizedBox(height: 30),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  String _getDoctorImageUrl(dynamic doctor, {required String fallback}) {
+    final avatarUrl = doctor?.avatarUrl?.toString() ?? '';
+    return avatarUrl.isNotEmpty ? avatarUrl : fallback;
+  }
+
+  IconData _getCategoryIcon(String name) {
+    final lowerName = name.toLowerCase();
+    if (lowerName.contains('cardio')) return Icons.favorite_rounded;
+    if (lowerName.contains('dental')) return Icons.medical_services_rounded;
+    if (lowerName.contains('neuro')) return Icons.psychology_rounded;
+    if (lowerName.contains('pedia')) return Icons.child_care_rounded;
+    return Icons.health_and_safety_rounded;
   }
 }

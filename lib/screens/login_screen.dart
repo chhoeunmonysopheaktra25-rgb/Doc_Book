@@ -20,11 +20,13 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
+  final _nameController = TextEditingController();
   @override
   void dispose() {
+    
     _emailController.dispose();
     _passwordController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 
@@ -55,6 +57,24 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                 ),
                  SizedBox(height: 36),
+                
+                 TextFormField(
+                   controller:  _nameController,
+                   keyboardType:  TextInputType.name,
+                   decoration:  InputDecoration(
+                    labelText: 'Name',
+                    prefixIcon: Icon(Icons.person),
+                    border:  OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
+                    )
+                   ),
+                   validator: (value) {
+                     if (value == null || value.isEmpty) return 'please enter your name';
+                     return null ;
+                   },
+                   
+                 ),
+
 
                 // Email Input
                 TextFormField(
@@ -98,6 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
                         authController.login(
+                          _nameController.text.trim(),
                           _emailController.text.trim(),
                           _passwordController.text.trim(),
                         );

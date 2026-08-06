@@ -1,4 +1,5 @@
 import 'package:doc_book/screens/appointment_screen.dart';
+import 'package:doc_book/screens/chatbot_screen.dart';
 import 'package:doc_book/screens/home_screen.dart';
 import 'package:doc_book/screens/notivigation/notification_screen.dart';
 import 'package:doc_book/screens/profile_screen.dart';
@@ -17,7 +18,9 @@ class MainScreen extends StatelessWidget {
   final List<Widget> _screens = const [
     HomeScreen(),
     AppointmentScreen(),
+     ChatBotScreen(),       // Index 2 (AI Bot)
     NotificationScreen(),
+    
     ProfileScreen(),
   ];
   @override

@@ -8,4 +8,5 @@ abstract class Routes {
   static const PROFILE = '/profile';
   static const NOTIFICATIONS = '/notifications';
   static const MAIN = '/main';
+  static const SEARCH = '/search';
 }

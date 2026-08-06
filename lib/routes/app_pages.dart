@@ -1,6 +1,7 @@
 import 'package:doc_book/screens/book_appointment_screen.dart';
 import 'package:doc_book/screens/doctor_detail_screen.dart';
 import 'package:doc_book/screens/home_screen.dart'; // Add HomeScreen import
+import 'package:doc_book/screens/search_screen.dart';
 import 'package:get/get.dart';
 // Routes Constant
 import 'app_routes.dart';
@@ -74,6 +75,15 @@ class AppPages {
         Get.lazyPut<AppointmentController>(() => AppointmentController());
       }),
       transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: Routes.SEARCH,
+      page: () =>  SearchScreen(),
+      transition: Transition.rightToLeft, // Option បន្ថែម Animation ពេលបើក Search
+    ),
+    GetPage(
+      name: Routes.DOCTOR_DETAIL,
+      page: () => const DoctorDetailScreen(), // ត្រូវប្រាកដថាអ្នកមាន Screen នេះ
     ),
   ];
 }
