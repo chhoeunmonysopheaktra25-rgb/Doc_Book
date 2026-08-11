@@ -18,9 +18,8 @@ class MainScreen extends StatelessWidget {
   final List<Widget> _screens = const [
     HomeScreen(),
     AppointmentScreen(),
-     ChatBotScreen(),       // Index 2 (AI Bot)
+    ChatBotScreen(),       // Index 2 (AI Bot)
     NotificationScreen(),
-    
     ProfileScreen(),
   ];
   @override

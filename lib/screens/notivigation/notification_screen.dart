@@ -1,3 +1,4 @@
+import 'package:doc_book/models/notification_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/notification_controller.dart';

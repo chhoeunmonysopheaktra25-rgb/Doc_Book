@@ -12,8 +12,10 @@ class AppBottomNavigation extends StatelessWidget {
     final navController = Get.find<NavigationController>();
     final notificationController = Get.find<NotificationController>();
 
-    return Obx(
-      () => Container(
+    return Obx(() {
+      final unreadCount = _getUnreadCount(notificationController);
+
+      return Container(
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
@@ -32,29 +34,18 @@ class AppBottomNavigation extends StatelessWidget {
             indicatorColor: AppColors.primary.withOpacity(0.12),
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             iconTheme: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.selected)) {
-                return const IconThemeData(
-                  color: AppColors.primary,
-                  size: 24,
-                );
-              }
-              return const IconThemeData(
-                color: AppColors.textSecondary,
+              final isSelected = states.contains(WidgetState.selected);
+              return IconThemeData(
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
                 size: 24,
               );
             }),
             labelTextStyle: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.selected)) {
-                return const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                );
-              }
-              return const TextStyle(
+              final isSelected = states.contains(WidgetState.selected);
+              return TextStyle(
                 fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
               );
             }),
           ),
@@ -70,30 +61,27 @@ class AppBottomNavigation extends StatelessWidget {
               const NavigationDestination(
                 icon: Icon(Icons.calendar_today_outlined),
                 selectedIcon: Icon(Icons.calendar_today_rounded),
-                label: 'Appointmen',
+                label: 'Appointments',
               ),
-
-              // 🤖 បន្ថែម AI Bot Destination ត្រង់នេះ
               const NavigationDestination(
                 icon: Icon(Icons.smart_toy_outlined),
                 selectedIcon: Icon(Icons.smart_toy_rounded),
                 label: 'AI Bot',
               ),
-
               NavigationDestination(
                 icon: Badge(
-                  label: Text('${notificationController.unreadCount}'),
-                  isLabelVisible: notificationController.unreadCount > 0,
+                  label: Text('$unreadCount'),
+                  isLabelVisible: unreadCount > 0,
                   backgroundColor: Colors.redAccent,
                   child: const Icon(Icons.notifications_outlined),
                 ),
                 selectedIcon: Badge(
-                  label: Text('${notificationController.unreadCount}'),
-                  isLabelVisible: notificationController.unreadCount > 0,
+                  label: Text('$unreadCount'),
+                  isLabelVisible: unreadCount > 0,
                   backgroundColor: Colors.redAccent,
                   child: const Icon(Icons.notifications_rounded),
                 ),
-                label: 'Notification' ,
+                label: 'Notifications',
               ),
               const NavigationDestination(
                 icon: Icon(Icons.person_outline_rounded),
@@ -103,7 +91,19 @@ class AppBottomNavigation extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
+    });
+  }
+
+  // Helper សម្រាប់ទាញយកតម្លៃ unreadCount
+  int _getUnreadCount(NotificationController controller) {
+    try {
+      final dynamic value = (controller as dynamic).unreadCount;
+      if (value is int) return value;
+      if (value is RxInt) return value.value;
+      if (value is Rx<num>) return value.value.toInt();
+      if (value is num) return value.toInt();
+    } catch (_) {}
+    return 0;
   }
 }

@@ -52,4 +52,5 @@ class DoctorModel {
       'consultationFee': consultationFee,
     };
   }
+  
 }

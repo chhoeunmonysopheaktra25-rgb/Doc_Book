@@ -47,15 +47,7 @@ class AuthController extends GetxController {
       await Future.delayed(const Duration(seconds: 2));
     
       // បង្កើត UserModel (សូមប្រាកដថា user.dart មាន Fields ទាំងនេះ)
-      final loggedInUser = UserModel(
-        id: 'usr_101',
-        name: name,
-        email: cleanEmail,
-      );
-
-      _user.value = loggedInUser;
-      isLoggedIn.value = true;
-
+     
       // ✅ កែពី Routes.HOME ទៅ Routes.MAIN
       Get.offAllNamed(Routes.MAIN);
     } catch (error, stackTrace) {

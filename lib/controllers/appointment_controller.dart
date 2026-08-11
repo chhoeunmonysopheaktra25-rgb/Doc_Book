@@ -1,126 +1,176 @@
+import 'package:doc_book/data/database_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/appointment.dart';
 
 class AppointmentController extends GetxController {
-  // ✅ RxList សម្រាប់រក្សាទុកបញ្ជី Appointments
-  final RxList<AppointmentModel> appointments = <AppointmentModel>[].obs;
+  // បញ្ជី Observable រក្សាទុក Appointments ទាំងអស់សម្រាប់បង្ហាញលើ UI
+  final appointments = <AppointmentModel>[].obs;
+  
+  // ស្ថានភាព Loading
+  final isLoading = false.obs;
 
-  // State សម្រាប់ជ្រើសរើស កាលបរិច្ឆេទ និង ម៉ោង
-  final Rxn<DateTime> selectedDate = Rxn<DateTime>();
-  final RxString selectedTimeSlot = ''.obs;
-  final RxBool isLoading = false.obs;
+  // 🟢 ១. State Variables សម្រាប់ជ្រើសរើស Date និង TimeSlot នៅក្នុង Booking UI
+  final selectedDate = Rx<DateTime>(DateTime.now());
+  final selectedTimeSlot = ''.obs;
 
   @override
   void onInit() {
     super.onInit();
-    _loadInitialAppointments();
+    // ទាញយកទិន្នន័យពី Local Database ភ្លាមៗពេល Controller ត្រូវបានបង្កើត
+    loadAppointments();
   }
 
-  /// មុខងារសម្រាប់កក់ Appointment ថ្មី
-  Future<void> bookAppointment({
-    required String doctorId,
-    String? doctorName,
-    String? doctorAvatarUrl,
-  }) async {
-    // 1. ពិនិត្យមើលថាតើបានជ្រើសរើស Date និង Time Slot ហើយឬនៅ
-    if (selectedDate.value == null || selectedTimeSlot.value.isEmpty) {
-      Get.snackbar(
-        'Missing Information',
-        'Please select both date and time slot.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.amber.shade100,
-        colorText: Colors.amber.shade900,
-      );
-      return;
-    }
+  // 🟢 ២. Helper Methods សម្រាប់ Update និង Reset State
+  void updateSelectedDate(DateTime date) {
+    selectedDate.value = date;
+  }
 
-    // ✅ 2. ពិនិត្យមើលការកក់ស្ទួន (កក់បានច្រើនដងក្នុង១ថ្ងៃ ឱ្យតែម៉ោង/TimeSlot ខុសគ្នា)
-    final bool isAlreadyBooked = appointments.any((item) {
-      final isSameDoctor = item.doctorId == doctorId;
-      final isSameDate = item.date.year == selectedDate.value!.year &&
-          item.date.month == selectedDate.value!.month &&
-          item.date.day == selectedDate.value!.day;
-      final isSameTimeSlot = item.timeSlot == selectedTimeSlot.value;
+  void updateSelectedTimeSlot(String timeSlot) {
+    selectedTimeSlot.value = timeSlot;
+  }
 
-      return isSameDoctor && isSameDate && isSameTimeSlot;
-    });
+  void resetSelection() {
+    selectedDate.value = DateTime.now();
+    selectedTimeSlot.value = '';
+  }
 
-    if (isAlreadyBooked) {
-      Get.snackbar(
-        'Slot Occupied',
-        'You have already booked this doctor at this specific time slot.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orange.shade100,
-        colorText: Colors.orange.shade900,
-      );
-      return;
-    }
-
+  // ៣. ទាញយក Appointments ទាំងអស់ចេញពី SQLite Database
+  Future<void> loadAppointments() async {
     try {
       isLoading.value = true;
-
-      // Simulate API Delay
-      await Future.delayed(const Duration(seconds: 1));
-
-      // 3. បង្កើត Object AppointmentModel ថ្មី
-      final newAppointment = AppointmentModel(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        doctorId: doctorId,
-        doctorName: doctorName ?? 'Dr. Medical Expert',
-        doctorAvatarUrl: doctorAvatarUrl ?? '',
-        date: selectedDate.value!,
-        timeSlot: selectedTimeSlot.value,
-        status: 'Upcoming',
-      );
-
-      // 4. បន្ថែមចូលក្នុង List
-      appointments.add(newAppointment);
-
-      // 5. Clear / Reset Value មកដើមវិញ
-      resetSelection();
-
-      // 6. ត្រឡប់ទៅ Screen មុន
-      Get.back();
-
-      // ជូនដំណឹងជោគជ័យ
-      Get.snackbar(
-        'Success',
-        'Appointment booked successfully!',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.green.shade100,
-        colorText: Colors.green.shade900,
-        margin: const EdgeInsets.all(12),
-      );
+      final data = await DatabaseHelper.instance.getAllAppointments();
+      appointments.assignAll(data);
     } catch (e) {
       Get.snackbar(
         'Error',
-        'Failed to book appointment: ${e.toString()}',
+        'Failed to load appointments: $e',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade100,
-        colorText: Colors.red.shade900,
+        backgroundColor: Colors.red.withOpacity(0.1),
+        colorText: Colors.red,
       );
     } finally {
       isLoading.value = false;
     }
   }
 
-  /// មុខងារ Reset តម្លៃជ្រើសរើស កាលបរិច្ឆេទ និង ម៉ោង មកដើមវិញ
-  void resetSelection() {
-    selectedDate.value = null;
-    selectedTimeSlot.value = '';
+  // ៤. បង្កើត និងរក្សាទុក Appointment ថ្មី (Book Appointment)
+  Future<bool> bookAppointment({
+    required String doctorId,
+    required String doctorName,
+    String? doctorAvatarUrl,
+    required DateTime date,
+    required String timeSlot,
+  }) async {
+    try {
+      isLoading.value = true;
+
+      // 🟢 មិនបាច់ដាក់ id ឬដាក់ id: null ដើម្បីឲ្យ SQLite បង្កើត ID Auto-increment
+      final newAppointment = AppointmentModel(
+        id: "null", 
+        doctorId: doctorId,
+        doctorName: doctorName,
+        doctorAvatarUrl: doctorAvatarUrl ?? '',
+        date: date,
+        timeSlot: timeSlot,
+        status: 'Upcoming',
+      );
+
+      // រក្សាទុកចូល SQLite Database
+      final insertedId = await DatabaseHelper.instance.insertAppointment(newAppointment);
+
+      if (insertedId > 0) {
+        // Clear ជម្រើស date/time បន្ទាប់ពីកក់ជោគជ័យ
+        resetSelection();
+
+        // Refresh បញ្ជីទិន្នន័យឡើងវិញ
+        await loadAppointments();
+
+        Get.snackbar(
+          'Success',
+          'Appointment booked successfully!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green.withOpacity(0.1),
+          colorText: Colors.green,
+          duration: const Duration(seconds: 2),
+        );
+        return true;
+      } else {
+        throw 'Failed to insert record';
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Booking Failed',
+        'Could not book appointment: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.1),
+        colorText: Colors.red,
+      );
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
   }
 
-  /// មុខងារ Cancel Appointment
-  void cancelAppointment(String id) {
-    appointments.removeWhere((item) => item.id == id);
-    Get.snackbar(
-      'Cancelled',
-      'Appointment has been cancelled.',
-      snackPosition: SnackPosition.BOTTOM,
-    );
+  // ៥. បោះបង់ការណាត់ជួប (Cancel Appointment) - ធ្វើការ Update Status ទៅជា 'Cancelled'
+  Future<void> cancelAppointment(dynamic id) async {
+    try {
+      int? targetId;
+      if (id is int) {
+        targetId = id;
+      } else if (id is String) {
+        targetId = int.tryParse(id);
+      }
+
+      if (targetId == null) {
+        Get.snackbar(
+          'Error',
+          'Invalid appointment ID',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
+
+      // Update status ក្នុង Database
+      await DatabaseHelper.instance.updateAppointmentStatus(targetId, 'Cancelled');
+      
+      // Refresh បញ្ជីទិន្នន័យឡើងវិញ
+      await loadAppointments();
+
+      Get.snackbar(
+        'Cancelled',
+        'Appointment has been cancelled.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange.withOpacity(0.1),
+        colorText: Colors.orange,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to cancel appointment: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.1),
+        colorText: Colors.red,
+      );
+    }
   }
 
-  /// Dummy Data ដំបូងសម្រាប់តេស្ត
-  void _loadInitialAppointments() {}
+  // ៦. លុប Appointment ចេញពី Database (Delete Permanent)
+  Future<void> deleteAppointment(dynamic id) async {
+    try {
+      int? targetId;
+      if (id is int) {
+        targetId = id;
+      } else if (id is String) {
+        targetId = int.tryParse(id);
+      }
+
+      if (targetId != null) {
+        await DatabaseHelper.instance.deleteAppointment(targetId);
+        await loadAppointments();
+      }
+    } catch (e) {
+      debugPrint('Error deleting appointment: $e');
+    }
+  }
 }

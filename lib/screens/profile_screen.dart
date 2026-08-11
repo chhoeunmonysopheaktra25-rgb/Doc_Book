@@ -79,11 +79,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'tra@example.com',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey,
+                  Text(
+                    authController.user?.email ?? 'patient@gmail.com',
+                    style: const TextStyle(
+                      color: Colors.black54,
+                      fontSize: 13,
                     ),
                   ),
                 ],
