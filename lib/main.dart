@@ -5,7 +5,7 @@ import 'bindings/initial_binding.dart';
 import 'routes/app_pages.dart';
 
 void main()async {
-  WidgetsFlutterBinding.ensureInitialized(); // ណែនាំឱ្យថែមជួរនេះ ដើម្បីកុំឱ្យមានបញ្ហា Lifecycle ជាមួយ GetX
+  WidgetsFlutterBinding.ensureInitialized();
  
   runApp(const MyApp());
 }

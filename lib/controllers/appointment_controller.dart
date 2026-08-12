@@ -35,7 +35,26 @@ class AppointmentController extends GetxController {
     selectedTimeSlot.value = '';
   }
 
-  // ៣. ទាញយក Appointments ទាំងអស់ចេញពី SQLite Database
+  // 🟢 ៣. Method សម្រាប់ពិនិត្យមើល Slot ដែលត្រូវគេកក់រួចសម្រាប់ Doctor ម្នាក់ៗ
+  bool isSlotBooked({
+    required String doctorId,
+    required DateTime date,
+    required String timeSlot,
+  }) {
+    return appointments.any((appointment) {
+      // ពិនិត្យតែ Appointment ណាដែលមិនទាន់ Cancelled តែប៉ុណ្ណោះ
+      final isSameDoctor = appointment.doctorId == doctorId;
+      final isSameDate = appointment.date.year == date.year &&
+          appointment.date.month == date.month &&
+          appointment.date.day == date.day;
+      final isSameSlot = appointment.timeSlot.trim().toLowerCase() == timeSlot.trim().toLowerCase();
+      final isNotCancelled = appointment.status != 'Cancelled';
+
+      return isSameDoctor && isSameDate && isSameSlot && isNotCancelled;
+    });
+  }
+
+  // ៤. ទាញយក Appointments ទាំងអស់ចេញពី SQLite Database
   Future<void> loadAppointments() async {
     try {
       isLoading.value = true;
@@ -54,7 +73,7 @@ class AppointmentController extends GetxController {
     }
   }
 
-  // ៤. បង្កើត និងរក្សាទុក Appointment ថ្មី (Book Appointment)
+  // ៥. បង្កើត និងរក្សាទុក Appointment ថ្មី (Book Appointment)
   Future<bool> bookAppointment({
     required String doctorId,
     required String doctorName,
@@ -62,6 +81,21 @@ class AppointmentController extends GetxController {
     required DateTime date,
     required String timeSlot,
   }) async {
+    // 🟢 Validation ការពារកក់ជាន់ម៉ោងលើ Doctor តែមួយ
+    if (isSlotBooked(doctorId: doctorId, date: date, timeSlot: timeSlot)) {
+      Get.snackbar(
+        'Time Slot Unavailable',
+        'This time slot has already been booked for Dr. $doctorName.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.amber.shade100,
+        colorText: Colors.amber.shade900,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 12,
+        icon: const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+      );
+      return false;
+    }
+
     try {
       isLoading.value = true;
 
@@ -112,7 +146,7 @@ class AppointmentController extends GetxController {
     }
   }
 
-  // ៥. បោះបង់ការណាត់ជួប (Cancel Appointment) - ធ្វើការ Update Status ទៅជា 'Cancelled'
+  // ៦. បោះបង់ការណាត់ជួប (Cancel Appointment) - ធ្វើការ Update Status ទៅជា 'Cancelled'
   Future<void> cancelAppointment(dynamic id) async {
     try {
       int? targetId;
@@ -155,7 +189,7 @@ class AppointmentController extends GetxController {
     }
   }
 
-  // ៦. លុប Appointment ចេញពី Database (Delete Permanent)
+  // ៧. លុប Appointment ចេញពី Database (Delete Permanent)
   Future<void> deleteAppointment(dynamic id) async {
     try {
       int? targetId;

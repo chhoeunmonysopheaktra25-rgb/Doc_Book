@@ -9,4 +9,6 @@ abstract class Routes {
   static const NOTIFICATIONS = '/notifications';
   static const MAIN = '/main';
   static const SEARCH = '/search';
+  static const HISTORY = '/HistoryScreen';
+
 }

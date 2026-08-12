@@ -45,10 +45,26 @@ class AuthController extends GetxController {
 
       // Simulate API network request delay
       await Future.delayed(const Duration(seconds: 2));
-    
-      // បង្កើត UserModel (សូមប្រាកដថា user.dart មាន Fields ទាំងនេះ)
-     
-      // ✅ កែពី Routes.HOME ទៅ Routes.MAIN
+
+      // ✅ បង្កើត UserModel និងរក្សាទុកចូលទៅក្នុង _user
+      final loggedInUser = UserModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        name: cleanName.isNotEmpty ? cleanName : 'User',
+        email: cleanEmail,
+      );
+
+      _user.value = loggedInUser;
+      isLoggedIn.value = true;
+
+      Get.snackbar(
+        'Login Successful',
+        'Welcome back, ${loggedInUser.name}!',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green.shade100,
+        colorText: Colors.green.shade900,
+      );
+
+      // ✅ ប្តូរទៅកាន់ Screen បន្ទាប់
       Get.offAllNamed(Routes.MAIN);
     } catch (error, stackTrace) {
       debugPrint("=== LOGIN ERROR ===");
@@ -96,8 +112,6 @@ class AuthController extends GetxController {
       );
 
       Get.offAllNamed(Routes.MAIN);
-      
-
     } catch (error) {
       Get.snackbar(
         'Registration Failed',

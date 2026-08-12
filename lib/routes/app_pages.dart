@@ -1,15 +1,19 @@
 import 'package:doc_book/screens/book_appointment_screen.dart';
 import 'package:doc_book/screens/doctor_detail_screen.dart';
-import 'package:doc_book/screens/home_screen.dart'; // Add HomeScreen import
+import 'package:doc_book/screens/history_screen.dart';
+import 'package:doc_book/screens/home_screen.dart';
 import 'package:doc_book/screens/search_screen.dart';
 import 'package:get/get.dart';
-// Routes Constant
+
+// Routes constant
 import 'app_routes.dart';
+
 // Controllers
 import '../controllers/auth_controller.dart';
 import '../controllers/doctor_controller.dart';
 import '../controllers/appointment_controller.dart';
 import '../controllers/notification_controller.dart';
+
 // Screens
 import '../screens/splash_screen.dart';
 import '../screens/login_screen.dart';
@@ -37,7 +41,7 @@ class AppPages {
       transition: Transition.rightToLeft,
     ),
 
-    // Home Screen (បន្ថែម Route នេះប្រសិនបើ AuthController ហៅ Routes.HOME)
+    // Home Screen
     GetPage(
       name: Routes.HOME,
       page: () => const HomeScreen(),
@@ -60,14 +64,14 @@ class AppPages {
       transition: Transition.fadeIn,
     ),
 
-    // Doctor Detail Screen (Pushed on top of Main)
+    // Doctor Detail Screen
     GetPage(
       name: Routes.DOCTOR_DETAIL,
       page: () => const DoctorDetailScreen(),
       transition: Transition.rightToLeft,
     ),
 
-    // Book Appointment Screen (Pushed on top of Main/Details)
+    // Book Appointment Screen
     GetPage(
       name: Routes.BOOK_APPOINTMENT,
       page: () => const BookAppointmentScreen(),
@@ -76,14 +80,22 @@ class AppPages {
       }),
       transition: Transition.cupertino,
     ),
+
+    // Search Screen
     GetPage(
       name: Routes.SEARCH,
-      page: () =>  SearchScreen(),
-      transition: Transition.rightToLeft, // Option បន្ថែម Animation ពេលបើក Search
+      page: () => const SearchScreen(),
+      transition: Transition.rightToLeft,
     ),
+
+    // History Screen
     GetPage(
-      name: Routes.DOCTOR_DETAIL,
-      page: () => const DoctorDetailScreen(), // ត្រូវប្រាកដថាអ្នកមាន Screen នេះ
+      name: Routes.HISTORY,
+      page: () => const HistoryScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut<AppointmentController>(() => AppointmentController());
+      }),
+      transition: Transition.rightToLeft,
     ),
   ];
 }
