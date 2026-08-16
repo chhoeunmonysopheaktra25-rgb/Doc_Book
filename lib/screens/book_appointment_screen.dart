@@ -447,8 +447,7 @@ class _BottomBookingBar extends StatelessWidget {
                       date: controller.selectedDate.value,
                       timeSlot: controller.selectedTimeSlot.value,
                     );
-
-                   
+                    
                     if (success) {
                       Get.back();
                     }

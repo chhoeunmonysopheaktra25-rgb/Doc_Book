@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import 'bindings/initial_binding.dart';
 import 'routes/app_pages.dart';
 
